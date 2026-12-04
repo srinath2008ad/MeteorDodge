@@ -84,7 +84,7 @@ const update = (world) => {
     reset(world);
   }
 
-  if (!(!world.isGameOver && world.hasGameStarted)) { 
+  if (world.isGameOver || !world.hasGameStarted) { 
     return;
   }
     world.time += dt;
