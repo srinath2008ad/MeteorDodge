@@ -24,6 +24,7 @@ const setup = () => {
   const player = ru.createUfo(screen, ufo);
   const obstacles = [rm.createMeteor(screen)];
   const isGameOver = false;
+  const hasGameStarted = false;
 
   return {
     setup,
@@ -36,14 +37,15 @@ const setup = () => {
     time: 0,
     screen,
     score: 0,
-    isGameOver
+    isGameOver,
+    hasGameStarted
   };
 };
 
-const gameOver = () => {
-  r.DrawRectangle(0, 0, 800, 800, r.ColorAlpha(r.WHITE, 0.5));
-  r.DrawText("GAME OVER", 270, 300, 40, r.YELLOW)
-  r.DrawText("Press R to reset", 280, 350, 25, r.RED)
+const drawGameOver = () => {
+  r.DrawRectangle(0, 0, 800, 800, { r: 41, g: 56, b: 101, a: 125 });
+  r.DrawText("GAME OVER", 270, 300, 40, { r: 251, g: 253, b: 216, a: 255 })
+  r.DrawText("Press R to reset", 280, 350, 25, { r: 251, g: 253, b: 216, a: 255 })
 };
 
 const update = (world) => {
@@ -55,11 +57,15 @@ const update = (world) => {
     world.isGameOver = true;
   }
 
+  if (!world.hasGameStarted && r.IsKeyPressed(r.KEY_ENTER)) {
+    world.hasGameStarted = true;
+  }
+
   if (r.IsKeyPressed(r.KEY_R) && world.isGameOver) {
     reset(world);
   }
 
-  if (!world.isGameOver) {
+  if (!world.isGameOver && world.hasGameStarted) {
     world.time += dt;
     world.score += dt;
 
@@ -76,7 +82,7 @@ const update = (world) => {
 
 
 const draw = (world) => {
-  const { camera, obstacles, isGameOver } = world;
+  const { camera, obstacles, isGameOver, hasGameStarted } = world;
   const { space, ufo, meteor } = world;
 
   r.BeginDrawing();
@@ -89,7 +95,12 @@ const draw = (world) => {
   rm.drawMeteor(obstacles, meteor);
 
   if (isGameOver) {
-    gameOver();
+    drawGameOver();
+  }
+
+  if (!hasGameStarted) {
+    r.DrawRectangle(0, 0, 800, 800, { r: 41, g: 56, b: 101, a: 125 });
+    r.DrawText("Press Enter to start", 280, 350, 25, { r: 251, g: 253, b: 216, a: 255 })
   }
 
   score.drawScoreBoard(world.score)
