@@ -3,7 +3,9 @@ const { config } = require("./config");
 const set = require("./utils/setup");
 const rs = require("./utils/renderSpace");
 const ru = require("./utils/renderUfo");
-const { log } = require("node:console");
+const rm = require("./utils/renderMeteor");
+const g = require("./geometry")
+const score = require("./utils/score")
 
 const setup = () => {
   const { setup } = config();
@@ -18,19 +20,10 @@ const setup = () => {
     zoom: 1,
   };
 
-  const player = {
-    x: screen.width / 2 - 75,
-    y: screen.height / 2 - 50,
-    width: ufo.width,
-    height: ufo.height,
-  };
-  const obstacles = {
-    x: 400,
-    y: -100,
-    radius: 38,
-  };
+  const player = ru.createUfo(screen, ufo);
+  const obstacles = [rm.createMeteor(screen)];
+
   return {
-    // textures,
     setup,
     camera,
     player,
@@ -38,43 +31,39 @@ const setup = () => {
     ufo,
     space,
     meteor,
+    time: 0,
+    screen,
+    score:0
   };
 };
 
-const movePlayer = (player, speed = 4) => {
-  if (r.IsKeyDown(r.KEY_UP) || r.IsKeyDown(r.KEY_W)) {
-    player.y = Math.max(0, player.y - speed);
-  }
-  if (r.IsKeyDown(r.KEY_DOWN) || r.IsKeyDown(r.KEY_S)) {
-    player.y = Math.min(800 - player.height, player.y + speed);
-  }
-  if (r.IsKeyDown(r.KEY_RIGHT) || r.IsKeyDown(r.KEY_D)) {
-    player.x = Math.min(800 - player.width, player.x + speed);
-  }
-  if (r.IsKeyDown(r.KEY_LEFT) || r.IsKeyDown(r.KEY_A)) {
-    player.x = Math.max(0, player.x - speed);
-  }
-};
-const updateMeteor = (meteor, speed = 4) => {
-  meteor.y += speed;
-};
 
-const checkCollision = (meteors, ufo) => {
-  return r.CheckCollisionCircleRec(meteors, meteors.radius, ufo);
-};
+
 const gameOver = () => {
   r.DrawRectangle(0, 0, 800, 800, r.ColorAlpha(r.WHITE, 0.5));
 };
+
 const update = (world) => {
+  const dt = r.GetFrameTime();
+  world.time += dt;
+  world.score += dt;
+
   const { camera, player, obstacles } = world;
 
+  //create obts
+  //
+  if (world.time > 2) {
+    obstacles.push(rm.createMeteor(world.screen));
+    world.time = 0;
+  }
+
   rs.update(camera);
-  movePlayer(player);
-  updateMeteor(obstacles);
+  ru.movePlayer(player);
+  rm.updateMeteor(obstacles);
 };
 
 const draw = (world) => {
-  const { camera, obstacles ,player} = world;
+  const { camera, obstacles, player } = world;
   const { space, ufo, meteor } = world;
 
   r.BeginDrawing();
@@ -83,12 +72,24 @@ const draw = (world) => {
   rs.drawSpace(camera, space); //background
   ru.drawUfo(ufo, world.player); //ufo
 
-  drawMeteor(obstacles, meteor);
-  if (checkCollision(obstacles, player)) {
+  
+  rm.drawMeteor(obstacles, meteor);
+
+
+  //change this
+  if (g.isCollided(obstacles, player)) {
     gameOver();
   }
+
+  score.drawScoreBoard(world.score)
+
   r.EndDrawing();
 };
+
+
+
+
+
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -105,13 +106,4 @@ module.exports = {
   teardown,
 };
 
-function drawMeteor(obstacles, meteor) {
-  r.DrawCircleV(obstacles, obstacles.radius, { r: 35, g: 254, b: 252, a: 250 });
 
-  r.DrawTexture(
-    meteor,
-    obstacles.x - obstacles.radius,
-    obstacles.y - obstacles.radius,
-    r.WHITE,
-  );
-}

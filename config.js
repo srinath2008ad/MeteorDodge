@@ -7,6 +7,9 @@ const config = () => {
     fps: 60,
     title: "Meteor Douge",
   };
+  const player = {
+    speed: 4,
+  }
 
   return {
     setup,
