@@ -46,7 +46,7 @@ const setup = () => {
     isGameOver,
     hasGameStarted,
     bullets,
-
+    lifes: 2,
   };
 };
 
@@ -66,7 +66,7 @@ const update = (world) => {
 
   const { camera, player, obstacles, bullets } = world;
 
-  if (g.isCollided(obstacles, player).collision) {
+  if (g.isCollided(obstacles, player).collision && world.life === 0) {
     world.isGameOver = true;
   }
 
@@ -94,8 +94,9 @@ const update = (world) => {
     rs.update(camera);
     ru.movePlayer(player);
 
-
-    rm.updateMeteor(obstacles);
+    world.life += rm.updateMeteor(obstacles);
+    console.log(world.life);
+    
   }
 };
 

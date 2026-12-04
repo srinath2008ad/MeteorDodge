@@ -11,14 +11,16 @@ const createMeteor = (screen) => {
 };
 
 const updateMeteor = (obstacles, speed = 4) => {
+  let life = 0;
   obstacles.forEach((element, index) => {
     element.y += speed;
 
     if (element.y - element.radius > 800) {
       obstacles.splice(index, 1);
+      life = -1;
     }
   });
-
+  return life;
 };
 
 function drawMeteor(obstacles, meteor) {
