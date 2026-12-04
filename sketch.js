@@ -84,7 +84,9 @@ const update = (world) => {
     reset(world);
   }
 
-  if (!world.isGameOver && world.hasGameStarted) {
+  if (!(!world.isGameOver && world.hasGameStarted)) { 
+    return;
+  }
     world.time += dt;
     world.score += dt;
 
@@ -101,7 +103,7 @@ const update = (world) => {
     ru.movePlayer(player);
 
     rm.updateMeteor(obstacles);
-  }
+    
 };
 
 const draw = (world) => {
@@ -152,8 +154,3 @@ module.exports = {
   draw,
   teardown,
 };
-// function updateBullets(player, bullets) {
-//   const x = player.x + player.width / 2;
-//   const y = player.y + player.height / 5;
-//   bullets.push(createBullet(x, y));
-// }
