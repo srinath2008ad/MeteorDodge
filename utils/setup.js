@@ -19,6 +19,9 @@ const getTextures = () => {
   const meteor = r.LoadTexture(path.join(assetsPath, "meteor.png"));
   ufo.width = 157;
   ufo.height = 100;
+
+  meteor.width = 75;
+  meteor.height = 75;
   return {
     space,
     ufo,
