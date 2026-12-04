@@ -25,10 +25,6 @@ const setup = () => {
   const obstacles = [rm.createMeteor(screen)];
   const isGameOver = false;
   const hasGameStarted = false;
-  // const bullet = {
-  //   width: 3,
-  //   height:10,
-  // }
 
   const bullets = [];
 
@@ -46,7 +42,7 @@ const setup = () => {
     isGameOver,
     hasGameStarted,
     bullets,
-    lifes: 2,
+    complexity: 2,
   };
 };
 
@@ -66,7 +62,17 @@ const update = (world) => {
 
   const { camera, player, obstacles, bullets } = world;
 
-  if (g.isCollided(obstacles, player).collision && world.life === 0) {
+  if (world.score > 5 && world.score < 20) {
+    world.complexity = 1.5;
+  }
+  if (world.score > 20 && world.score < 30) {
+    world.complexity = 1;
+  }
+  if (world.score > 30) {
+    world.complexity = 0.7;
+  }
+
+  if (g.isCollided(obstacles, player).collision) {
     world.isGameOver = true;
   }
 
@@ -82,7 +88,7 @@ const update = (world) => {
     world.time += dt;
     world.score += dt;
 
-    if (world.time > 2) {
+    if (world.time > world.complexity) {
       obstacles.push(rm.createMeteor(world.screen));
       world.time = 0;
     }
@@ -94,9 +100,7 @@ const update = (world) => {
     rs.update(camera);
     ru.movePlayer(player);
 
-    world.life += rm.updateMeteor(obstacles);
-    console.log(world.life);
-    
+    rm.updateMeteor(obstacles);
   }
 };
 
