@@ -41,8 +41,9 @@ const setup = () => {
 };
 
 const gameOver = () => {
-  r.DrawText("GAME OVER", 270, 300, 40, r.YELLOW)
   r.DrawRectangle(0, 0, 800, 800, r.ColorAlpha(r.WHITE, 0.5));
+  r.DrawText("GAME OVER", 270, 300, 40, r.YELLOW)
+  r.DrawText("Press R to reset", 280, 350, 25, r.RED)
 };
 
 const update = (world) => {
