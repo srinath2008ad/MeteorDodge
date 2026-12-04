@@ -10,10 +10,15 @@ const createMeteor = (screen) => {
   };
 };
 
-const updateMeteor = (meteors, speed = 4) => {
-  meteors.forEach((element) => {
+const updateMeteor = (obstacles, speed = 4) => {
+  obstacles.forEach((element, index) => {
     element.y += speed;
+
+    if (element.y - element.radius > 800) {
+      obstacles.splice(index, 1);
+    }
   });
+
 };
 
 function drawMeteor(obstacles, meteor) {
@@ -31,7 +36,6 @@ function drawMeteor(obstacles, meteor) {
       r.WHITE,
     );
   });
-
 }
 module.exports = {
   createMeteor,

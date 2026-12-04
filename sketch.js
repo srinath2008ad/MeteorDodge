@@ -4,7 +4,7 @@ const set = require("./utils/setup");
 const rs = require("./utils/renderSpace");
 const ru = require("./utils/renderUfo");
 const rm = require("./utils/renderMeteor");
-const g = require("./geometry")
+const g = require("./geometry");
 const score = require("./utils/score");
 const { reset } = require("./utils/gameState");
 
@@ -25,6 +25,12 @@ const setup = () => {
   const obstacles = [rm.createMeteor(screen)];
   const isGameOver = false;
   const hasGameStarted = false;
+  // const bullet = {
+  //   width: 3,
+  //   height:10,
+  // }
+
+  const bullets = [];
 
   return {
     setup,
@@ -38,22 +44,29 @@ const setup = () => {
     screen,
     score: 0,
     isGameOver,
-    hasGameStarted
+    hasGameStarted,
+    bullets,
+
   };
 };
 
 const drawGameOver = () => {
   r.DrawRectangle(0, 0, 800, 800, { r: 41, g: 56, b: 101, a: 125 });
-  r.DrawText("GAME OVER", 270, 300, 40, { r: 251, g: 253, b: 216, a: 255 })
-  r.DrawText("Press R to reset", 280, 350, 25, { r: 251, g: 253, b: 216, a: 255 })
+  r.DrawText("GAME OVER", 270, 300, 40, { r: 251, g: 253, b: 216, a: 255 });
+  r.DrawText("Press R to reset", 280, 350, 25, {
+    r: 251,
+    g: 253,
+    b: 216,
+    a: 255,
+  });
 };
 
 const update = (world) => {
   const dt = r.GetFrameTime();
 
-  const { camera, player, obstacles } = world;
+  const { camera, player, obstacles, bullets } = world;
 
-  if (g.isCollided(obstacles, player)) {
+  if (g.isCollided(obstacles, player).collision) {
     world.isGameOver = true;
   }
 
@@ -73,13 +86,18 @@ const update = (world) => {
       obstacles.push(rm.createMeteor(world.screen));
       world.time = 0;
     }
+    if (r.IsKeyPressed(r.KEY_SPACE)) {
+      ru.updateBullets(player, bullets);
+    }
 
+    ru.shoot(bullets, obstacles);
     rs.update(camera);
     ru.movePlayer(player);
+
+
     rm.updateMeteor(obstacles);
   }
 };
-
 
 const draw = (world) => {
   const { camera, obstacles, isGameOver, hasGameStarted } = world;
@@ -91,8 +109,10 @@ const draw = (world) => {
   rs.drawSpace(camera, space); //background
   ru.drawUfo(ufo, world.player); //ufo
 
-
   rm.drawMeteor(obstacles, meteor);
+  world.bullets.forEach((element) => {
+    r.DrawRectangleRec(element, r.ORANGE);
+  });
 
   if (isGameOver) {
     drawGameOver();
@@ -100,10 +120,15 @@ const draw = (world) => {
 
   if (!hasGameStarted) {
     r.DrawRectangle(0, 0, 800, 800, { r: 41, g: 56, b: 101, a: 125 });
-    r.DrawText("Press Enter to start", 280, 350, 25, { r: 251, g: 253, b: 216, a: 255 })
+    r.DrawText("Press Enter to start", 280, 350, 25, {
+      r: 251,
+      g: 253,
+      b: 216,
+      a: 255,
+    });
   }
 
-  score.drawScoreBoard(world.score)
+  score.drawScoreBoard(world.score);
 
   r.EndDrawing();
 };
@@ -122,5 +147,8 @@ module.exports = {
   draw,
   teardown,
 };
-
-
+// function updateBullets(player, bullets) {
+//   const x = player.x + player.width / 2;
+//   const y = player.y + player.height / 5;
+//   bullets.push(createBullet(x, y));
+// }
