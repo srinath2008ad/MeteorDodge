@@ -5,7 +5,8 @@ const rs = require("./utils/renderSpace");
 const ru = require("./utils/renderUfo");
 const rm = require("./utils/renderMeteor");
 const g = require("./geometry")
-const score = require("./utils/score")
+const score = require("./utils/score");
+const { reset } = require("./utils/gameState");
 
 const setup = () => {
   const { setup } = config();
@@ -22,6 +23,7 @@ const setup = () => {
 
   const player = ru.createUfo(screen, ufo);
   const obstacles = [rm.createMeteor(screen)];
+  const isGameOver = false;
 
   return {
     setup,
@@ -33,37 +35,47 @@ const setup = () => {
     meteor,
     time: 0,
     screen,
-    score:0
+    score: 0,
+    isGameOver
   };
 };
 
-
-
 const gameOver = () => {
+  r.DrawText("GAME OVER", 270, 300, 40, r.YELLOW)
   r.DrawRectangle(0, 0, 800, 800, r.ColorAlpha(r.WHITE, 0.5));
 };
 
 const update = (world) => {
   const dt = r.GetFrameTime();
-  world.time += dt;
-  world.score += dt;
 
   const { camera, player, obstacles } = world;
 
-  //create obts
-  //
-  if (world.time > 2) {
-    obstacles.push(rm.createMeteor(world.screen));
-    world.time = 0;
+  if (g.isCollided(obstacles, player)) {
+    world.isGameOver = true;
   }
 
-  rs.update(camera);
-  ru.movePlayer(player);
-  rm.updateMeteor(obstacles);
+  if (r.IsKeyPressed(r.KEY_R) && world.isGameOver) {
+    reset(world);
+  }
+
+  if (!world.isGameOver) {
+    world.time += dt;
+    world.score += dt;
+
+    if (world.time > 2) {
+      obstacles.push(rm.createMeteor(world.screen));
+      world.time = 0;
+    }
+
+    rs.update(camera);
+    ru.movePlayer(player);
+    rm.updateMeteor(obstacles);
+  }
 };
 
+
 const draw = (world) => {
-  const { camera, obstacles, player } = world;
+  const { camera, obstacles, isGameOver } = world;
   const { space, ufo, meteor } = world;
 
   r.BeginDrawing();
@@ -72,12 +84,10 @@ const draw = (world) => {
   rs.drawSpace(camera, space); //background
   ru.drawUfo(ufo, world.player); //ufo
 
-  
+
   rm.drawMeteor(obstacles, meteor);
 
-
-  //change this
-  if (g.isCollided(obstacles, player)) {
+  if (isGameOver) {
     gameOver();
   }
 
@@ -85,11 +95,6 @@ const draw = (world) => {
 
   r.EndDrawing();
 };
-
-
-
-
-
 
 const running = () => {
   return !r.WindowShouldClose();

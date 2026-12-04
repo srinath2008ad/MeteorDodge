@@ -5,7 +5,7 @@ const config = () => {
     screen: { width: 800, height: 800 },
     log: r.LOG_NONE,
     fps: 60,
-    title: "Meteor Douge",
+    title: "Meteor Dodge",
   };
   const player = {
     speed: 4,

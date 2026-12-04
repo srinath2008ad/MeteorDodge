@@ -1,7 +1,7 @@
 const r = require("raylib");
 
 const createMeteor = (screen) => {
-  console.log(screen);
+  // console.log(screen);
 
   return {
     x: r.GetRandomValue(38, screen.width - 38),
